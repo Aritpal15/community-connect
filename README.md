@@ -1,6 +1,8 @@
 # Community Connect
 
-A full-stack volunteer directory and drive-management app for finding, applying to, and running local community drives across six Indian cities.
+A full-stack volunteer directory and drive-management app for finding, applying to, and running local community drives across India. **Volunteers** discover and apply to drives with live seat tracking, **Organizers** go through admin verification to publish drives and manage applicants, and **Admins** moderate listings and accounts — built local-first with Docker DynamoDB Local and structured for serverless AWS deployment.
+
+*(The seeded local dataset includes 12 sample drives across six Indian cities, while the platform supports drives in any city and state across India.)*
 
 **Stack:** Next.js 15 · React 19 · Tailwind CSS v4 · FastAPI · Pydantic v2 · Amazon DynamoDB (DynamoDB Local via Docker) · AWS Lambda Function URL · S3 · CloudFront · SSM Parameter Store · GitHub Actions (OIDC)
 
@@ -158,3 +160,9 @@ Designed to keep infrastructure simple and low-cost — **no API Gateway, no Amp
 - **Data & Config:** **Amazon DynamoDB** (`PAY_PER_REQUEST`, single-table `PK`/`SK` + `GSI1`, TTL on `ttl`, PITR enabled) and **AWS SSM Parameter Store** for runtime secrets and config (`JWT_SECRET_KEY`, `CORS_ORIGINS`).
 - **CI/CD:** `.github/workflows/deploy.yml` uses **GitHub Actions OIDC** (`aws-actions/configure-aws-credentials@v4`) with zero long-lived AWS access keys stored in GitHub. It runs backend syntax checks and frontend typecheck, builds Linux `manylinux` wheels for Lambda, syncs `frontend/out` to S3, and invalidates CloudFront.
 - **Bootstrap:** `scripts/deploy-aws.ps1` (supports `-DryRun`) provisions the DynamoDB table, least-privilege IAM execution role, Lambda + Function URL, and private S3 bucket in `ap-south-1`.
+
+---
+
+## License
+
+This project is released under the [MIT License](LICENSE).
