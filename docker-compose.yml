@@ -1,0 +1,11 @@
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: community-connect-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    ports:
+      - "127.0.0.1:8000:8000"
+    working_dir: /home/dynamodblocal
+    volumes:
+      - ./dynamodb-data:/home/dynamodblocal/data
+    restart: unless-stopped

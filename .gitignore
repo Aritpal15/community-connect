@@ -1,0 +1,53 @@
+# Environment & secrets
+.env
+.env.*
+backend/.env
+frontend/.env.local
+!.env.example
+!.env.local.example
+*.pem
+*.key
+
+# Python
+.venv/
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.pytest_cache/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local DynamoDB storage
+dynamodb-data/
+
+# Internal planning, notes & AI agent files
+.agents/
+.claude/
+.cursor/
+skills.md
+SOURCES.md
+frontend/SOURCES.md
+project.md
+deployment.md
+DEPLOYMENT.md
+handoff.md
+HANDOFF.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+qa-*.mjs
+qa-*.py
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json

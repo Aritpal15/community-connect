@@ -1,0 +1,149 @@
+/* Hallmark · v2.0.0 · genre: editorial · theme: mineral-cream (by request) · hero: parallax-split · signature: cubbon-park-drive-card */
+/* critique: Mineral Cream paper (#E6E2D9) with Prussian Blue ink (#12324A), Supporting Blue rules (#3C6E8F), Whale Red stamps/CTAs (#D63A2F); zero pill radii, zero glow/gradients, zero buzzwords. */
+/* waive: IBM Plex Mono uppercase rectangular stamps retained per explicit user design specification (Section 3 & 4). */
+@import "tailwindcss";
+
+:root {
+  /* Core palette */
+  --bg-cream: #E6E2D9;
+  --surface-paper: #EFECE5;
+  --surface-elevated: #EDEAE2;
+  --surface-recessed: #DAD4C7;
+  --surface-card: #F3F0EA;
+  --surface-ink-hover: #DCD7CC;
+  --ink-prussian: #12324A;
+  --ink-secondary: #2B5270;
+  --ink-muted: #46657D;
+  --ink-on-accent: #FFFFFF;
+  --ink-on-dark: #E6E2D9;
+  --ink-on-dark-muted: rgba(230, 226, 217, 0.78);
+  --accent-blue: #3C6E8F;
+  --accent-red: #D63A2F;
+  --accent-red-hover: #B82F25;
+  --accent-red-text: #B82F25;
+  --border-hairline: rgba(18, 50, 74, 0.24);
+  --border-strong: rgba(18, 50, 74, 0.52);
+  --border-on-dark: rgba(230, 226, 217, 0.22);
+  --focus-ring: #12324A;
+
+  /* Typography */
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* Geometry (hard cap: 0px-4px, zero pills) */
+  --radius-sharp: 0px;
+  --radius-control: 2px;
+  --radius-card: 4px;
+
+  /* emil-design-eng easing & durations */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 140ms;
+  --duration-ui: 200ms;
+  --duration-drawer: 360ms;
+}
+
+@theme inline {
+  --color-cream: var(--bg-cream);
+  --color-paper: var(--surface-paper);
+  --color-elevated: var(--surface-elevated);
+  --color-recessed: var(--surface-recessed);
+  --color-card: var(--surface-card);
+  --color-cream-hover: var(--surface-ink-hover);
+  --color-prussian: var(--ink-prussian);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-on-dark: var(--ink-on-dark);
+  --color-on-dark-muted: var(--ink-on-dark-muted);
+  --color-support-blue: var(--accent-blue);
+  --color-whale-red: var(--accent-red);
+  --color-whale-red-hover: var(--accent-red-hover);
+  --color-whale-red-text: var(--accent-red-text);
+  --color-on-accent: var(--ink-on-accent);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+  --color-hairline-on-dark: var(--border-on-dark);
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-prussian);
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Visible instant keyboard focus outlines */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Smooth hairline rule texture utility for flat editorial skeleton loaders */
+@keyframes editorialShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.editorial-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-ink-hover);
+}
+
+.editorial-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface-card) 55%, transparent),
+    transparent
+  );
+  animation: editorialShimmer 1.4s var(--ease-in-out) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .editorial-skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,178 @@
+name: Deploy Community Connect (AWS OIDC)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+  LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME || 'community-connect-api' }}
+  S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+  NEXT_PUBLIC_API_URL: ${{ vars.FRONTEND_ORIGIN }}
+  NEXT_PUBLIC_SITE_URL: ${{ vars.FRONTEND_ORIGIN }}
+
+jobs:
+  verify:
+    name: Verify backend & frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Syntax-check backend
+        run: python -m compileall -q backend/app
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Typecheck frontend
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Guard against banned patterns
+        run: |
+          if grep -rnE "rounded-full|lucide-react|transition-all|dangerouslySetInnerHTML|localStorage|sessionStorage" frontend/src \
+            --include="*.ts" --include="*.tsx" --include="*.css" \
+            | grep -vE "ui/(navigation-menu|tabs)\.tsx:2:"; then
+            echo "Banned pattern detected in frontend/src"
+            exit 1
+          fi
+
+  deploy-backend:
+    name: Deploy Lambda API (Function URL)
+    runs-on: ubuntu-latest
+    needs: verify
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Package Lambda bundle (Linux manylinux wheels)
+        run: |
+          mkdir -p build/lambda
+          python -m pip install --upgrade pip
+          # Exclude dev/test packages if split later; install Linux wheels for bcrypt/pydantic
+          grep -vE "^(uvicorn|httpx)" backend/requirements.txt > build/requirements-lambda.txt
+          python -m pip install \
+            -r build/requirements-lambda.txt \
+            --target build/lambda \
+            --platform manylinux2014_x86_64 \
+            --implementation cp \
+            --python-version 3.13 \
+            --only-binary=:all: \
+            --upgrade
+          cp -r backend/app build/lambda/app
+          cd build/lambda
+          zip -rq ../lambda.zip .
+
+      - name: Update Lambda function code
+        run: |
+          aws lambda update-function-code \
+            --function-name "${LAMBDA_FUNCTION_NAME}" \
+            --zip-file fileb://build/lambda.zip \
+            --region "${AWS_REGION}"
+          aws lambda wait function-updated-v2 \
+            --function-name "${LAMBDA_FUNCTION_NAME}" \
+            --region "${AWS_REGION}"
+
+      - name: Smoke-test Lambda Function URL /health
+        if: vars.LAMBDA_HEALTH_URL != ''
+        run: |
+          curl -fsS --retry 3 --retry-delay 2 "${{ vars.LAMBDA_HEALTH_URL }}" | grep -q '"status":"ok"'
+
+  deploy-frontend:
+    name: Deploy Next.js static export to S3 + CloudFront
+    runs-on: ubuntu-latest
+    needs: deploy-backend
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.S3_BUCKET_NAME != '' && vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build static export (out/)
+        working-directory: frontend
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_API_URL: ${{ env.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ env.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          npm run build
+          test -d out
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sync hashed assets to S3 (immutable cache)
+        run: |
+          aws s3 sync frontend/out/_next/static "s3://${S3_BUCKET_NAME}/_next/static" \
+            --delete \
+            --cache-control "public,max-age=31536000,immutable"
+
+      - name: Sync HTML & root files to S3 (short/no-cache)
+        run: |
+          aws s3 sync frontend/out "s3://${S3_BUCKET_NAME}" \
+            --delete \
+            --exclude "_next/static/*" \
+            --exclude "*.html" \
+            --cache-control "public,max-age=3600"
+          aws s3 sync frontend/out "s3://${S3_BUCKET_NAME}" \
+            --exclude "*" \
+            --include "*.html" \
+            --include "robots.txt" \
+            --include "sitemap.xml" \
+            --cache-control "public,max-age=0,must-revalidate"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+            --paths "/*"
