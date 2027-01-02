@@ -63,7 +63,7 @@ export function ParallaxHeroScene({ heroProject }: ParallaxHeroSceneProps) {
         aria-hidden="true"
       />
 
-      {/* Desktop full-bleed edge-to-edge hero illustration anchored below upper open sky */}
+      {/* Desktop full-bleed artwork anchored from the bottom and height-capped so figures always stay clear of the upper sky copy across 1280x720 to 1920x1080+ */}
       <div
         className="hero-artwork-parallax pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
         aria-hidden="true"
@@ -75,29 +75,32 @@ export function ParallaxHeroScene({ heroProject }: ParallaxHeroSceneProps) {
           height={832}
           priority
           sizes="100vw"
-          className="absolute left-1/2 bottom-[-16%] h-auto w-full min-w-[1180px] max-w-[1680px] -translate-x-1/2 mix-blend-multiply opacity-[0.95] xl:bottom-[-19%]"
+          className="absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 translate-y-[7%] object-bottom mix-blend-multiply opacity-[0.95]"
           style={{
+            height: "min(66.67vw, calc((100% - 278px) / 0.52))",
             maskImage:
-              "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)",
+              "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 16%, black 34%, black 100%), linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
             WebkitMaskImage:
-              "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, black 32%, black 100%)",
+              "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 16%, black 34%, black 100%), linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
           }}
         />
       </div>
 
       {/* Subtle top scrim guaranteeing crisp AA contrast for centered headline typography */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 hidden h-[56%] lg:block"
+        className="pointer-events-none absolute inset-x-0 top-0 hidden h-[48%] lg:block"
         style={{
           background:
-            "linear-gradient(180deg, rgba(230,226,217,0.98) 0%, rgba(230,226,217,0.94) 56%, rgba(230,226,217,0.56) 80%, rgba(230,226,217,0) 100%)",
+            "linear-gradient(180deg, rgba(230,226,217,0.98) 0%, rgba(230,226,217,0.94) 60%, rgba(230,226,217,0.5) 84%, rgba(230,226,217,0) 100%)",
         }}
         aria-hidden="true"
       />
 
       {/* Subtle bottom horizon edge gradient behind anchored card */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[112px] lg:block"
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[108px] lg:block"
         style={{
           background:
             "linear-gradient(180deg, rgba(18,50,74,0) 0%, rgba(18,50,74,0.10) 65%, rgba(18,50,74,0.22) 100%)",
@@ -105,29 +108,29 @@ export function ParallaxHeroScene({ heroProject }: ParallaxHeroSceneProps) {
         aria-hidden="true"
       />
 
-      {/* Desktop staged hero canvas + Mobile stacked full-bleed layout */}
-      <div className="relative z-10 flex flex-col lg:min-h-[676px] lg:justify-between xl:min-h-[684px]">
-        {/* Upper open sky: headline, subtitle, and CTAs */}
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-6 pt-10 pb-8 text-center sm:pt-12 lg:px-8 lg:pt-6 lg:pb-0">
+      {/* Desktop viewport-adaptive staged hero + Mobile stacked full-bleed layout */}
+      <div className="relative z-10 flex flex-col lg:h-[clamp(620px,calc(100svh-196px),800px)] lg:justify-between">
+        {/* Upper open sky: badge, headline, subtitle, and CTAs */}
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-6 pt-8 pb-6 text-center sm:pt-10 lg:px-8 lg:pt-5 lg:pb-2">
           <StatusStamp tone="red" className="bg-cream/90">
-            Six Indian Cities
+            Across India
           </StatusStamp>
 
           <EditorialTextReveal
             as="h1"
             text="Local volunteer drives worth showing up for"
             textAlign="center"
-            className="mt-3 max-w-[660px] text-balance text-[36px] leading-[1.04] sm:text-[46px] lg:text-[50px]"
+            className="mt-2.5 max-w-[660px] text-balance text-[34px] leading-[1.04] sm:text-[44px] lg:text-[46px] xl:text-[50px]"
             delay={28}
             duration={0.58}
           />
 
-          <p className="mt-3 max-w-[540px] text-balance text-[15.5px] leading-[1.48] text-ink-secondary sm:text-[16.5px]">
+          <p className="mt-2.5 max-w-[540px] text-balance text-[15px] leading-[1.45] text-ink-secondary sm:text-[16px]">
             Weekend cleanups, tutoring circles, food prep, and first aid desks
             across India — reserve a real seat in one step.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
             <MagneticActionButton href="/projects" variant="primary">
               Browse projects
             </MagneticActionButton>
@@ -151,10 +154,10 @@ export function ParallaxHeroScene({ heroProject }: ParallaxHeroSceneProps) {
         </div>
 
         {/* Featured Cubbon Park Drive card anchored cleanly along bottom-left edge (clear of all figures) */}
-        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pb-6 pt-2 sm:px-6 lg:mx-0 lg:max-w-none lg:px-8 lg:pb-5 lg:pt-0">
+        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pb-6 pt-2 sm:px-6 lg:mx-0 lg:max-w-none lg:px-6 lg:pb-5 lg:pt-0 xl:px-8">
           <Link
             href={`/projects/${encodeURIComponent(heroProject.project_id)}`}
-            className="tactile-lift group flex w-full flex-col gap-3 rounded-[2px] border-[1.5px] border-prussian border-l-4 border-l-whale-red bg-[#EDEAE2]/96 p-4 shadow-[4px_4px_0_rgba(18,50,74,0.22)] backdrop-blur-[2px] hover:bg-card lg:max-w-[336px]"
+            className="tactile-lift group flex w-full flex-col gap-3 rounded-[2px] border-[1.5px] border-prussian border-l-4 border-l-whale-red bg-[#EDEAE2]/96 p-4 shadow-[4px_4px_0_rgba(18,50,74,0.22)] backdrop-blur-[2px] hover:bg-card lg:max-w-[316px] xl:max-w-[336px]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
