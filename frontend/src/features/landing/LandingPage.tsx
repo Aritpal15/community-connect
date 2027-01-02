@@ -36,45 +36,48 @@ export function LandingPage({ data }: { data: LandingSummaryData }) {
       <section
         id="section-stats"
         aria-label="Directory summary"
-        className="border-b-[1.5px] border-whale-red bg-prussian text-on-dark"
+        className="relative z-20 border-t-2 border-prussian border-b-[2px] border-b-whale-red bg-prussian text-on-dark shadow-[0_-6px_22px_rgba(18,50,74,0.16)]"
       >
         <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-hairline-on-dark px-6 md:grid-cols-3 md:divide-x md:divide-y-0 md:px-8">
-          <div className="flex flex-col gap-2 py-10 md:py-12 md:pr-8">
-            <span className="h-[2px] w-10 bg-whale-red" aria-hidden="true" />
+          <div className="flex flex-col gap-1 py-5 md:py-5 md:pr-8">
+            <span className="h-[2px] w-9 bg-whale-red" aria-hidden="true" />
             <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-on-dark-muted">
               Active drives
             </span>
             <AnimatedCounter
               to={data.totalProjects}
-              className="font-serif text-5xl font-normal text-on-dark md:text-[56px] md:leading-none"
+              duration={0.6}
+              className="font-serif text-[42px] font-normal leading-none text-on-dark md:text-[46px]"
             />
-            <span className="text-sm text-on-dark-muted">
+            <span className="text-[13px] text-on-dark-muted">
               Published across open schedules
             </span>
           </div>
-          <div className="flex flex-col gap-2 py-10 md:px-8 md:py-12">
-            <span className="h-[2px] w-10 bg-whale-red" aria-hidden="true" />
+          <div className="flex flex-col gap-1 py-5 md:px-8 md:py-5">
+            <span className="h-[2px] w-9 bg-whale-red" aria-hidden="true" />
             <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-on-dark-muted">
               Cities covered
             </span>
             <AnimatedCounter
               to={data.cityCount}
-              className="font-serif text-5xl font-normal text-on-dark md:text-[56px] md:leading-none"
+              duration={0.6}
+              className="font-serif text-[42px] font-normal leading-none text-on-dark md:text-[46px]"
             />
-            <span className="text-sm text-on-dark-muted">
+            <span className="text-[13px] text-on-dark-muted">
               Local schedules open for sign-up
             </span>
           </div>
-          <div className="flex flex-col gap-2 py-10 md:py-12 md:pl-8">
-            <span className="h-[2px] w-10 bg-whale-red" aria-hidden="true" />
+          <div className="flex flex-col gap-1 py-5 md:py-5 md:pl-8">
+            <span className="h-[2px] w-9 bg-whale-red" aria-hidden="true" />
             <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-on-dark-muted">
               Volunteer causes
             </span>
             <AnimatedCounter
               to={data.causeCount}
-              className="font-serif text-5xl font-normal text-on-dark md:text-[56px] md:leading-none"
+              duration={0.6}
+              className="font-serif text-[42px] font-normal leading-none text-on-dark md:text-[46px]"
             />
-            <span className="text-sm text-on-dark-muted">
+            <span className="text-[13px] text-on-dark-muted">
               Teaching, trees, food, animals, first aid
             </span>
           </div>
@@ -101,12 +104,12 @@ export function LandingPage({ data }: { data: LandingSummaryData }) {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 border-l-[1.5px] border-t-[1.5px] border-prussian/40 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 border-l-[1.5px] border-t-[1.5px] border-prussian/45 sm:grid-cols-2 lg:grid-cols-3">
             {SEEDED_CITIES.map(({ city, state }) => (
               <Link
                 key={city}
                 href={`/projects?city=${encodeURIComponent(city)}`}
-                className="group flex min-h-[92px] items-center justify-between border-b-[1.5px] border-r-[1.5px] border-prussian/40 bg-elevated px-6 py-5 transition-[background-color,transform] duration-[150ms] ease-[var(--ease-out)] hover:bg-card active:scale-[0.99]"
+                className="group flex min-h-[92px] items-center justify-between border-b-[1.5px] border-r-[1.5px] border-prussian/45 bg-elevated px-6 py-5 transition-[background-color] duration-[150ms] ease-[var(--ease-out)] hover:bg-card"
               >
                 <div>
                   <span className="block font-serif text-2xl font-normal text-prussian transition-colors duration-[150ms] group-hover:text-whale-red-text">
@@ -163,19 +166,21 @@ export function LandingPage({ data }: { data: LandingSummaryData }) {
       </section>
 
       <section aria-label="Organizer call to action" className="bg-cream py-16 md:py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-[2px] border-[1.5px] border-prussian border-l-4 border-l-whale-red bg-recessed p-8 md:flex-row md:items-center md:p-10">
-          <div className="max-w-xl space-y-2">
-            <h2 className="font-serif text-[30px] font-normal leading-tight tracking-[-0.02em] text-prussian">
-              Running a neighbourhood drive soon?
-            </h2>
-            <p className="text-[16px] leading-relaxed text-ink-secondary">
-              Create an organizer account. Once verified, you can publish dates,
-              cap headcount, and review volunteer sign-ups in one ledger.
-            </p>
+        <div className="mx-auto max-w-6xl px-6 md:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-[2px] border-[1.5px] border-prussian border-l-4 border-l-whale-red bg-recessed p-8 shadow-[4px_4px_0_rgba(18,50,74,0.14)] md:flex-row md:items-center md:p-10">
+            <div className="max-w-xl space-y-2">
+              <h2 className="font-serif text-[30px] font-normal leading-tight tracking-[-0.02em] text-prussian">
+                Running a neighbourhood drive soon?
+              </h2>
+              <p className="text-[16px] leading-relaxed text-ink-secondary">
+                Create an organizer account. Once verified, you can publish dates,
+                cap headcount, and review volunteer sign-ups in one ledger.
+              </p>
+            </div>
+            <MagneticActionButton href="/signup?role=organizer" variant="primary">
+              Create organizer account
+            </MagneticActionButton>
           </div>
-          <MagneticActionButton href="/signup?role=organizer" variant="primary">
-            Create organizer account
-          </MagneticActionButton>
         </div>
       </section>
     </LandingScrollShell>

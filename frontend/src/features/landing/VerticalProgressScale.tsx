@@ -52,11 +52,11 @@ export function VerticalProgressScale() {
         return;
       }
 
-      const pivot = window.scrollY + window.innerHeight * 0.35;
+      const threshold = window.innerHeight * 0.35;
       let current: string = INDEX_SECTIONS[0].id;
       for (const section of INDEX_SECTIONS) {
         const el = document.getElementById(section.id);
-        if (el && el.offsetTop <= pivot) {
+        if (el && el.getBoundingClientRect().top <= threshold) {
           current = section.id;
         }
       }

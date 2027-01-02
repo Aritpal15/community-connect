@@ -249,254 +249,177 @@ export function AdminConsole() {
   }, [projects, projectQuery]);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12 md:px-8 md:py-16">
-      <header className="mb-10 space-y-3 border-b border-hairline pb-8">
-        <StatusStamp tone="neutral">Admin Ledger</StatusStamp>
-        <h1 className="font-serif text-[40px] font-normal leading-[1.08] tracking-[-0.025em] text-prussian md:text-[48px]">
-          Verification & moderation
-        </h1>
-        <p className="max-w-2xl text-[16px] leading-relaxed text-ink-secondary">
-          Review pending organizer applications, manage account access, and
-          moderate published drives across cities.
-        </p>
+    <div className="bg-cream">
+      {/* Full-bleed Prussian Blue header band with summary counters and dark-surface tabs */}
+      <header className="masthead-ledger-grid border-b-[2px] border-whale-red bg-prussian text-on-dark">
+        <div className="mx-auto max-w-6xl px-6 pt-10 md:px-8 md:pt-12">
+          <div className="flex flex-col gap-6 pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl space-y-3">
+              <span className="inline-flex w-fit items-center rounded-[2px] border border-on-dark/30 bg-[#E6E2D9]/10 px-2.5 py-1 font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-cream">
+                Admin Ledger
+              </span>
+              <h1 className="font-serif text-[38px] font-normal leading-[1.06] tracking-[-0.025em] text-cream md:text-[48px]">
+                Verification & moderation
+              </h1>
+              <p className="text-[16px] leading-relaxed text-on-dark-muted">
+                Review pending organizer applications, manage account access, and
+                moderate published drives across cities.
+              </p>
+            </div>
+
+            {isAdmin && !authLoading && (
+              <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:gap-3">
+                {[
+                  { label: "Pending organizers", value: pending.length },
+                  { label: "Users", value: users.length },
+                  { label: "Projects", value: projects.length },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-[2px] border border-on-dark/25 border-t-[2px] border-t-whale-red bg-[#E6E2D9]/[0.07] px-3.5 py-3 sm:min-w-[132px]"
+                  >
+                    <p className="font-mono text-[10px] uppercase leading-tight tracking-[0.06em] text-on-dark-muted">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1.5 font-serif text-[30px] leading-none text-cream tabular-nums">
+                      {loading ? "—" : stat.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {isAdmin && !authLoading && (
+            <div className="border-t border-hairline-on-dark pt-2">
+              <LedgerTabs<AdminTab>
+                tabs={tabs}
+                activeId={activeTab}
+                onChange={(next) => {
+                  setActiveTab(next);
+                  setConfirmKey(null);
+                }}
+                layoutId="admin-tab-rule"
+                ariaLabel="Admin console sections"
+                variant="underline"
+                surface="dark"
+              />
+            </div>
+          )}
+        </div>
       </header>
 
-      {authLoading ? (
-        <LedgerRowSkeleton rows={4} />
-      ) : !user && authError ? (
-        <section className="space-y-5 rounded-[4px] border border-hairline bg-paper p-8">
-          <NoticeBanner tone="error" message={authError} />
-          <MagneticActionButton
-            variant="secondary"
-            onClick={() => void refreshUser()}
-          >
-            Retry
-          </MagneticActionButton>
-        </section>
-      ) : !user ? (
-        <section className="space-y-5 rounded-[4px] border border-hairline bg-paper p-8 md:p-10">
-          <h2 className="font-serif text-[28px] font-normal text-prussian">
-            Administrator sign-in required
-          </h2>
-          <p className="max-w-lg text-[16px] text-ink-secondary">
-            Sign in with an administrator account to inspect verification queues
-            and moderation controls.
-          </p>
-          <MagneticActionButton href="/login?next=/admin" variant="primary">
-            Sign in
-          </MagneticActionButton>
-        </section>
-      ) : !isAdmin ? (
-        <section className="space-y-5 rounded-[4px] border border-hairline bg-paper p-8 md:p-10">
-          <StatusStamp tone="red">403</StatusStamp>
-          <h2 className="font-serif text-[28px] font-normal text-prussian">
-            Admin access required
-          </h2>
-          <p className="max-w-lg text-[16px] text-ink-secondary">
-            This console is restricted to administrator accounts.
-          </p>
-          <MagneticActionButton href="/projects" variant="secondary">
-            Return to projects
-          </MagneticActionButton>
-        </section>
-      ) : (
-        <div className="space-y-8">
-          {error && <NoticeBanner tone="error" message={error} />}
-          {notice && <NoticeBanner tone="success" message={notice} />}
+      <div className="mx-auto max-w-6xl px-6 py-10 md:px-8 md:py-12">
+        {authLoading ? (
+          <LedgerRowSkeleton rows={4} />
+        ) : !user && authError ? (
+          <section className="space-y-5 rounded-[2px] border-[1.5px] border-prussian/40 bg-elevated p-8">
+            <NoticeBanner tone="error" message={authError} />
+            <MagneticActionButton
+              variant="secondary"
+              onClick={() => void refreshUser()}
+            >
+              Retry
+            </MagneticActionButton>
+          </section>
+        ) : !user ? (
+          <section className="space-y-5 rounded-[2px] border-[1.5px] border-prussian/40 bg-elevated p-8 md:p-10">
+            <h2 className="font-serif text-[28px] font-normal text-prussian">
+              Administrator sign-in required
+            </h2>
+            <p className="max-w-lg text-[16px] text-ink-secondary">
+              Sign in with an administrator account to inspect verification queues
+              and moderation controls.
+            </p>
+            <MagneticActionButton href="/login?next=/admin" variant="primary">
+              Sign in
+            </MagneticActionButton>
+          </section>
+        ) : !isAdmin ? (
+          <section className="space-y-5 rounded-[2px] border-[1.5px] border-prussian/40 bg-elevated p-8 md:p-10">
+            <StatusStamp tone="red">403</StatusStamp>
+            <h2 className="font-serif text-[28px] font-normal text-prussian">
+              Admin access required
+            </h2>
+            <p className="max-w-lg text-[16px] text-ink-secondary">
+              This console is restricted to administrator accounts.
+            </p>
+            <MagneticActionButton href="/projects" variant="secondary">
+              Return to projects
+            </MagneticActionButton>
+          </section>
+        ) : (
+          <div className="space-y-6">
+            {error && <NoticeBanner tone="error" message={error} />}
+            {notice && <NoticeBanner tone="success" message={notice} />}
 
-          <LedgerTabs<AdminTab>
-            tabs={tabs}
-            activeId={activeTab}
-            onChange={(next) => {
-              setActiveTab(next);
-              setConfirmKey(null);
-            }}
-            layoutId="admin-tab-rule"
-            ariaLabel="Admin console sections"
-            variant="underline"
-          />
+            {loading ? (
+              <LedgerRowSkeleton rows={5} />
+            ) : activeTab === "pending" ? (
+              pending.length === 0 ? (
+                <div className="rounded-[2px] border-[1.5px] border-prussian/40 bg-elevated p-8">
+                  <h2 className="font-serif text-[24px] font-normal text-prussian">
+                    Queue is clear
+                  </h2>
+                  <p className="mt-2 text-[15px] text-ink-secondary">
+                    No organizer accounts are currently waiting for verification.
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-prussian/25 overflow-hidden rounded-[2px] border-[1.5px] border-prussian/45">
+                  {pending.map((org) => {
+                    const key = `org:${org.user_id}`;
+                    const isBusy = busyKey === key;
+                    const isConfirmingReject = confirmKey === `${key}:reject`;
 
-          {loading ? (
-            <LedgerRowSkeleton rows={5} />
-          ) : activeTab === "pending" ? (
-            pending.length === 0 ? (
-              <div className="rounded-[4px] border border-hairline bg-paper p-8">
-                <h2 className="font-serif text-[24px] font-normal text-prussian">
-                  Queue is clear
-                </h2>
-                <p className="mt-2 text-[15px] text-ink-secondary">
-                  No organizer accounts are currently waiting for verification.
-                </p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-hairline border-b border-hairline">
-                {pending.map((org) => {
-                  const key = `org:${org.user_id}`;
-                  const isBusy = busyKey === key;
-                  const isConfirmingReject = confirmKey === `${key}:reject`;
-
-                  return (
-                    <li
-                      key={org.user_id}
-                      className="flex flex-col gap-5 py-6 md:flex-row md:items-start md:justify-between"
-                    >
-                      <div className="min-w-0 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusStamp tone="neutral">Pending</StatusStamp>
-                          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted tabular-nums">
-                            Submitted {formatIndianDate(org.created_at.slice(0, 10))}
-                          </span>
+                    return (
+                      <li
+                        key={org.user_id}
+                        className="flex flex-col gap-5 px-5 py-5 odd:bg-elevated even:bg-cream sm:px-6 md:flex-row md:items-center md:justify-between"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusStamp tone="neutral">Pending</StatusStamp>
+                            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted tabular-nums">
+                              Submitted {formatIndianDate(org.created_at.slice(0, 10))}
+                            </span>
+                          </div>
+                          <h2 className="font-serif text-[24px] font-normal text-prussian">
+                            {org.organization_name || org.full_name}
+                          </h2>
+                          <p className="break-all text-sm text-ink-secondary">
+                            {org.full_name} · {org.email} · {org.city}, {org.state}
+                          </p>
                         </div>
-                        <h2 className="font-serif text-[24px] font-normal text-prussian">
-                          {org.organization_name || org.full_name}
-                        </h2>
-                        <p className="break-all text-sm text-ink-secondary">
-                          {org.full_name} · {org.email} · {org.city}, {org.state}
-                        </p>
-                      </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            handleOrganizerDecision(org, "verified")
-                          }
-                          className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian bg-prussian px-4 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
-                        >
-                          Approve
-                        </button>
-                        {isConfirmingReject ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                handleOrganizerDecision(org, "rejected")
-                              }
-                              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-whale-red bg-whale-red px-4 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
-                            >
-                              Confirm decline
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => setConfirmKey(null)}
-                              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-hairline px-3 text-sm text-ink-secondary hover:border-prussian"
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => setConfirmKey(`${key}:reject`)}
-                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 px-4 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
-                          >
-                            Decline
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )
-          ) : activeTab === "users" ? (
-            <div className="space-y-6">
-              <div className="relative max-w-md">
-                <HairlineInput
-                  label="Filter users"
-                  name="user_query"
-                  type="search"
-                  placeholder="Name, email, city, or organization"
-                  value={userQuery}
-                  onChange={(e) => setUserQuery(e.target.value)}
-                  className="pl-10"
-                />
-                <MagnifyingGlass
-                  size={18}
-                  weight="regular"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-[36px] text-ink-muted"
-                />
-              </div>
-
-              <ul className="divide-y divide-hairline border-y border-hairline">
-                {filteredUsers.map((account) => {
-                  const isSelf = account.user_id === user.user_id;
-                  const key = `usr:${account.user_id}`;
-                  const isBusy = busyKey === key;
-                  const isConfirmingDisable = confirmKey === `${key}:disable`;
-
-                  return (
-                    <li
-                      key={account.user_id}
-                      className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between"
-                    >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusStamp
-                            tone={
-                              account.role === "admin"
-                                ? "solid-blue"
-                                : account.role === "organizer"
-                                  ? "blue"
-                                  : "neutral"
+                            onClick={() =>
+                              handleOrganizerDecision(org, "verified")
                             }
+                            className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-prussian px-4 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
                           >
-                            {account.role}
-                          </StatusStamp>
-                          {account.role === "organizer" && (
-                            <StatusStamp
-                              tone={
-                                account.organizer_status === "verified"
-                                  ? "blue"
-                                  : account.organizer_status === "rejected"
-                                    ? "red"
-                                    : "neutral"
-                              }
-                            >
-                              {account.organizer_status}
-                            </StatusStamp>
-                          )}
-                          {!account.is_active && (
-                            <StatusStamp tone="red">Disabled</StatusStamp>
-                          )}
-                        </div>
-                        <p className="text-[16px] font-medium text-prussian">
-                          {account.full_name}
-                          {account.organization_name
-                            ? ` — ${account.organization_name}`
-                            : ""}
-                        </p>
-                        <p className="break-all text-sm text-ink-secondary">
-                          {account.email} · {account.city}, {account.state}
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        {account.is_active ? (
-                          isSelf ? (
-                            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-                              Current admin
-                            </span>
-                          ) : isConfirmingDisable ? (
+                            Approve
+                          </button>
+                          {isConfirmingReject ? (
                             <>
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => handleUserStatus(account, false)}
-                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-whale-red bg-whale-red px-3.5 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
+                                onClick={() =>
+                                  handleOrganizerDecision(org, "rejected")
+                                }
+                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-whale-red px-4 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
                               >
-                                Confirm disable
+                                Confirm decline
                               </button>
                               <button
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => setConfirmKey(null)}
-                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-hairline px-3 text-sm text-ink-secondary hover:border-prussian"
+                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 bg-card px-3 text-sm text-ink-secondary hover:border-prussian"
                               >
                                 Cancel
                               </button>
@@ -505,97 +428,221 @@ export function AdminConsole() {
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => setConfirmKey(`${key}:disable`)}
-                              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 px-3.5 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
+                              onClick={() => setConfirmKey(`${key}:reject`)}
+                              className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian/40 bg-card px-4 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
                             >
-                              Disable
+                              Decline
                             </button>
-                          )
-                        ) : (
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )
+            ) : activeTab === "users" ? (
+              <div className="space-y-5">
+                <div className="rounded-[2px] border-[1.5px] border-prussian bg-elevated p-4 shadow-[3px_3px_0_rgba(18,50,74,0.12)] sm:max-w-md">
+                  <div className="relative">
+                    <HairlineInput
+                      label="Filter users"
+                      name="user_query"
+                      type="search"
+                      placeholder="Name, email, city, or organization"
+                      value={userQuery}
+                      onChange={(e) => setUserQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                    <MagnifyingGlass
+                      size={18}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-[36px] text-ink-muted"
+                    />
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-prussian/25 overflow-hidden rounded-[2px] border-[1.5px] border-prussian/45">
+                  {filteredUsers.map((account) => {
+                    const isSelf = account.user_id === user.user_id;
+                    const key = `usr:${account.user_id}`;
+                    const isBusy = busyKey === key;
+                    const isConfirmingDisable = confirmKey === `${key}:disable`;
+
+                    return (
+                      <li
+                        key={account.user_id}
+                        className="flex flex-col gap-4 px-5 py-4 odd:bg-elevated even:bg-cream sm:px-6 md:flex-row md:items-center md:justify-between"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusStamp
+                              tone={
+                                account.role === "admin"
+                                  ? "solid-blue"
+                                  : account.role === "organizer"
+                                    ? "blue"
+                                    : "neutral"
+                              }
+                            >
+                              {account.role}
+                            </StatusStamp>
+                            {account.role === "organizer" && (
+                              <StatusStamp
+                                tone={
+                                  account.organizer_status === "verified"
+                                    ? "blue"
+                                    : account.organizer_status === "rejected"
+                                      ? "red"
+                                      : "neutral"
+                                }
+                                popKey={account.organizer_status}
+                              >
+                                {account.organizer_status}
+                              </StatusStamp>
+                            )}
+                            {!account.is_active && (
+                              <StatusStamp tone="red" popKey="disabled">
+                                Disabled
+                              </StatusStamp>
+                            )}
+                          </div>
+                          <p className="text-[16px] font-medium text-prussian">
+                            {account.full_name}
+                            {account.organization_name
+                              ? ` — ${account.organization_name}`
+                              : ""}
+                          </p>
+                          <p className="break-all text-sm text-ink-secondary">
+                            {account.email} · {account.city}, {account.state}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          {account.is_active ? (
+                            isSelf ? (
+                              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                                Current admin
+                              </span>
+                            ) : isConfirmingDisable ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleUserStatus(account, false)}
+                                  className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-whale-red px-3.5 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
+                                >
+                                  Confirm disable
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => setConfirmKey(null)}
+                                  className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 bg-card px-3 text-sm text-ink-secondary hover:border-prussian"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setConfirmKey(`${key}:disable`)}
+                                className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian/40 bg-card px-3.5 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
+                              >
+                                Disable
+                              </button>
+                            )
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleUserStatus(account, true)}
+                              className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-prussian px-3.5 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
+                            >
+                              Enable
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <div className="rounded-[2px] border-[1.5px] border-prussian bg-elevated p-4 shadow-[3px_3px_0_rgba(18,50,74,0.12)] sm:max-w-md">
+                  <div className="relative">
+                    <HairlineInput
+                      label="Filter projects"
+                      name="project_query"
+                      type="search"
+                      placeholder="Title, city, cause, or organizer"
+                      value={projectQuery}
+                      onChange={(e) => setProjectQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                    <MagnifyingGlass
+                      size={18}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-[36px] text-ink-muted"
+                    />
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-prussian/25 overflow-hidden rounded-[2px] border-[1.5px] border-prussian/45">
+                  {filteredProjects.map((project) => {
+                    const key = `prj:${project.project_id}`;
+                    const isBusy = busyKey === key;
+                    const isArchived = project.status === "archived";
+                    const isConfirmingArchive = confirmKey === `${key}:archive`;
+
+                    return (
+                      <li
+                        key={project.project_id}
+                        className="flex flex-col gap-4 px-5 py-4 odd:bg-elevated even:bg-cream sm:px-6 lg:flex-row lg:items-center lg:justify-between"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusStamp tone="neutral">
+                              {project.cause}
+                            </StatusStamp>
+                            <StatusStamp
+                              tone={isArchived ? "neutral" : "blue"}
+                              popKey={project.status}
+                            >
+                              {isArchived ? "Archived" : "Published"}
+                            </StatusStamp>
+                            {project.featured && (
+                              <StatusStamp tone="solid-blue" popKey="featured">
+                                Featured
+                              </StatusStamp>
+                            )}
+                            {project.moderated_by_admin && (
+                              <StatusStamp tone="red">Moderated</StatusStamp>
+                            )}
+                          </div>
+                          <p className="font-serif text-[21px] font-normal text-prussian">
+                            <Link
+                              href={`/projects/${encodeURIComponent(project.project_id)}`}
+                              className="transition-colors duration-[150ms] hover:text-whale-red-text"
+                            >
+                              {project.title}
+                            </Link>
+                          </p>
+                          <p className="text-sm text-ink-secondary tabular-nums">
+                            {project.organizer_name} · {project.city} ·{" "}
+                            {formatIndianDate(project.date_iso)} ·{" "}
+                            {project.filled_slots} / {project.total_slots} filled
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleUserStatus(account, true)}
-                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian bg-prussian px-3.5 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
-                          >
-                            Enable
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="relative max-w-md">
-                <HairlineInput
-                  label="Filter projects"
-                  name="project_query"
-                  type="search"
-                  placeholder="Title, city, cause, or organizer"
-                  value={projectQuery}
-                  onChange={(e) => setProjectQuery(e.target.value)}
-                  className="pl-10"
-                />
-                <MagnifyingGlass
-                  size={18}
-                  weight="regular"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-[36px] text-ink-muted"
-                />
-              </div>
-
-              <ul className="divide-y divide-hairline border-y border-hairline">
-                {filteredProjects.map((project) => {
-                  const key = `prj:${project.project_id}`;
-                  const isBusy = busyKey === key;
-                  const isArchived = project.status === "archived";
-                  const isConfirmingArchive = confirmKey === `${key}:archive`;
-
-                  return (
-                    <li
-                      key={project.project_id}
-                      className="flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:justify-between"
-                    >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusStamp tone="neutral">
-                            {project.cause}
-                          </StatusStamp>
-                          <StatusStamp tone={isArchived ? "neutral" : "blue"}>
-                            {isArchived ? "Archived" : "Published"}
-                          </StatusStamp>
-                          {project.featured && (
-                            <StatusStamp tone="solid-blue">
-                              Featured
-                            </StatusStamp>
-                          )}
-                          {project.moderated_by_admin && (
-                            <StatusStamp tone="red">Moderated</StatusStamp>
-                          )}
-                        </div>
-                        <p className="font-serif text-[21px] font-normal text-prussian">
-                          <Link
-                            href={`/projects/${encodeURIComponent(project.project_id)}`}
-                            className="hover:text-whale-red-text"
-                          >
-                            {project.title}
-                          </Link>
-                        </p>
-                        <p className="text-sm text-ink-secondary tabular-nums">
-                          {project.organizer_name} · {project.city} ·{" "}
-                          {formatIndianDate(project.date_iso)} ·{" "}
-                          {project.filled_slots} / {project.total_slots} filled
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
+                            onClick={() =>
                               handleProjectModeration(
                                 project,
                                 { featured: !project.featured },
@@ -603,71 +650,72 @@ export function AdminConsole() {
                                   ? "Removed featured flag"
                                   : "Marked as featured"
                               )
-                          }
-                          className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-hairline bg-card px-3.5 text-sm text-prussian hover:border-prussian disabled:opacity-60"
-                        >
-                          {project.featured ? "Unfeature" : "Feature"}
-                        </button>
-
-                        {isArchived ? (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() =>
-                              handleProjectModeration(
-                                project,
-                                { status: "published" },
-                                "Republished drive"
-                              )
                             }
-                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian bg-prussian px-3.5 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
+                            className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian/40 bg-card px-3.5 text-sm text-prussian hover:border-prussian hover:bg-[#DAD4C7]/65 disabled:opacity-60"
                           >
-                            Publish
+                            {project.featured ? "Unfeature" : "Feature"}
                           </button>
-                        ) : isConfirmingArchive ? (
-                          <>
+
+                          {isArchived ? (
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() =>
                                 handleProjectModeration(
                                   project,
-                                  { status: "archived" },
-                                  "Archived drive"
+                                  { status: "published" },
+                                  "Republished drive"
                                 )
                               }
-                              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-whale-red bg-whale-red px-3.5 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
+                              className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-prussian px-3.5 text-sm font-medium text-cream hover:bg-ink-secondary disabled:opacity-60"
                             >
-                              Confirm archive
+                              Publish
                             </button>
+                          ) : isConfirmingArchive ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  handleProjectModeration(
+                                    project,
+                                    { status: "archived" },
+                                    "Archived drive"
+                                  )
+                                }
+                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian bg-whale-red px-3.5 text-sm font-medium text-on-accent hover:bg-whale-red-hover disabled:opacity-60"
+                              >
+                                Confirm archive
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setConfirmKey(null)}
+                                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 bg-card px-3 text-sm text-ink-secondary hover:border-prussian"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => setConfirmKey(null)}
-                              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-hairline px-3 text-sm text-ink-secondary hover:border-prussian"
+                              onClick={() => setConfirmKey(`${key}:archive`)}
+                              className="tactile-lift inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border-[1.5px] border-prussian/40 bg-card px-3.5 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
                             >
-                              Cancel
+                              Archive
                             </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setConfirmKey(`${key}:archive`)}
-                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[2px] border border-prussian/35 px-3.5 text-sm text-prussian hover:border-whale-red hover:text-whale-red-text disabled:opacity-60"
-                          >
-                            Archive
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

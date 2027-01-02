@@ -131,7 +131,7 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "relative inline-flex min-h-[40px] items-center rounded-[2px] px-3.5 py-2 text-[15px] text-ink-secondary transition-[color,background-color,transform] duration-[160ms] ease-[var(--ease-out)] hover:bg-recessed/70 hover:text-prussian active:scale-[0.97] data-[active=true]:bg-prussian/[0.08] data-[active=true]:font-medium data-[active=true]:text-prussian",
+        "relative inline-flex min-h-[40px] items-center rounded-[2px] px-3.5 py-2 text-[15px] text-ink-secondary transition-[color,background-color,transform] duration-[150ms] ease-[var(--ease-out)] hover:bg-[#DAD4C7]/60 hover:text-prussian active:scale-[0.98] data-[active=true]:font-medium data-[active=true]:text-prussian",
         className
       )}
       {...props}

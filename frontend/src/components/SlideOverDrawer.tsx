@@ -14,6 +14,7 @@ interface SlideOverDrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  headerExtra?: ReactNode;
   children: ReactNode;
 }
 
@@ -22,16 +23,21 @@ export function SlideOverDrawer({
   onClose,
   title,
   subtitle,
+  headerExtra,
   children,
 }: SlideOverDrawerProps) {
   return (
-    <Sheet open={open} onOpenChange={(nextOpen) => (!nextOpen ? onClose() : undefined)}>
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => (!nextOpen ? onClose() : undefined)}
+    >
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {subtitle && <SheetDescription>{subtitle}</SheetDescription>}
+          {headerExtra}
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </SheetContent>
     </Sheet>
   );

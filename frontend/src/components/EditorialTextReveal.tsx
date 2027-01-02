@@ -9,6 +9,7 @@ interface EditorialTextRevealProps {
   delay?: number;
   duration?: number;
   trigger?: "load" | "view";
+  textAlign?: "left" | "center" | "right";
 }
 
 export function EditorialTextReveal({
@@ -18,6 +19,7 @@ export function EditorialTextReveal({
   delay = 36,
   duration = 0.65,
   trigger = "load",
+  textAlign = "left",
 }: EditorialTextRevealProps) {
   return (
     <SplitText
@@ -26,7 +28,7 @@ export function EditorialTextReveal({
       splitType="words"
       effect="rise"
       trigger={trigger}
-      textAlign="left"
+      textAlign={textAlign}
       delay={delay}
       duration={duration}
       ease="power3.out"
